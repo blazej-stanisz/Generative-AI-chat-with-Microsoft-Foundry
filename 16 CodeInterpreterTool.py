@@ -10,4 +10,20 @@ response = openai_client.getOpenAIClient().responses.create(
     tools=[{"type": "code_interpreter",
             "container": {"type": "auto"}}]
 )
+print("\n-----------------------------\n")
 print(response.output_text)
+print("\n-----------------------------\n")
+
+code_calls = [ item for item in response.output if item.type == "code_interpreter_call" ]
+
+print("code_interpreter used:", bool(code_calls))
+
+for i, call in enumerate(code_calls, start=1):
+  print(f"\n--- Call #{i} (status: {call.status}) ---")
+  print("Executed Python code:\n", call.code)
+
+  outputs = getattr(call, "outputs", None) or getattr(call, "results", None)
+  if outputs:
+    print("Call result:", outputs)
+
+print("\nFinal result:", response.output_text)
